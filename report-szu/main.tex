@@ -1,0 +1,419 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+%  Project 2: Classifier Visualization (Iris Dataset)
+%  Strict <= 4 body pages (< 5 pages excluding covers), XeLaTeX
+% ============================================================
+
+\documentclass[a4paper,10pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\IfFontExistsTF{Noto Serif CJK SC}{%
+    \setCJKmainfont{Noto Serif CJK SC}% Overleaf 自带静态字体
+}{%
+    \setCJKmainfont{SimSun}[AutoFakeBold=2.5]% Windows 宋体（静态 TTC，兼容 xdvipdfmx）
+}
+
+% ----------------------------
+% 页面设置与常用宏包（紧凑 4 页学术排版）
+% ----------------------------
+\usepackage{geometry}
+\geometry{left=0.72in, right=0.72in, top=0.66in, bottom=0.66in}
+\linespread{1.14}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\definecolor{szured}{RGB}{185, 28, 28}
+\definecolor{szublue}{RGB}{29, 78, 216}
+\definecolor{boxbg}{RGB}{248, 250, 252}
+
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font=footnotesize, labelfont=bf, skip=2pt}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.5em}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=szublue,
+    citecolor=black
+}
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize 深圳大学实验报告（人工智能学院）}
+\fancyhead[R]{\footnotesize Project 2：鸢尾花分类器可视化}
+\fancyfoot[C]{\footnotesize 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% 便捷宏：用红色高亮本人实现与扩展部分
+\newcommand{\myred}[1]{\textcolor{szured}{\textbf{#1}}}
+
+% ============================================================
+%                      文档开始
+% ============================================================
+\begin{document}
+
+% ============================================================
+% 封面页（保留官方格式，不计入正文页数）
+% ============================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{Project 2：鸢尾花分类器可视化}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{陈嘉浩}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025352022}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年12月6日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月6日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+\setcounter{page}{1}
+
+% ============================================================
+% 正文第 1 页：GitHub 链接、实验目的、评估设定与红标系统架构
+% ============================================================
+
+\noindent
+\fcolorbox{szublue}{boxbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+        \footnotesize
+        \textbf{GitHub 仓库：}\url{https://github.com/beiwo0116/szu-project2-classifier-visualization}
+        \hfill
+        \myred{注：图中与文中红色部分均为本人独立实现}
+    \end{minipage}%
+}
+
+\section{实验目的与评估设定}
+
+本实验基于鸢尾花（Iris）数据集与 \texttt{Matplotlib}/\texttt{scikit-learn}，践行\textbf{模型拟合与可视化解耦}的设计思想：保持模板 \texttt{main.py} 不变，在 \myred{\texttt{tasks.py}} 中实现二维决策区域、三类别概率热图、三维线性决策平面与三维概率梯度场（Task \#1--\#3），并在 \myred{\texttt{tasks.py} 与 \texttt{extension.py}} 中完成三维叠加、二维截面切片及 301 个已保存训练状态的无重训回放扩展（Task \#4）。
+
+\textbf{合成探测点（Synthetic Probes）与评估设定：}因真实样本仅有 150 朵，我们在特征空间中构造规则网格坐标作为人为查询输入（二维 $120\times 160=19{,}200$ 点；三维 $11\times 15\times 11=1{,}815$ 点）以完整呈现模型行为。2D 与 3D 任务的划分及视觉编码规范见表~\ref{tab:setup}。
+
+\begin{table}[H]
+    \centering
+    \caption{2D 与 3D 实验评估设定及统一视觉编码规范}
+    \label{tab:setup}
+    \footnotesize
+    \begin{tabular}{p{2.1cm} p{3.6cm} p{2.8cm} p{6.0cm}}
+        \toprule
+        \textbf{任务模块} & \textbf{样本与划分} & \textbf{特征与单位} & \textbf{标准化、配色与核心目标} \\
+        \midrule
+        Task \#1\newline（2D 三分类） & 150 朵分层 7:3 划分（\texttt{seed=42}）：\textbf{105 训练 / 45 留出验证} & 花瓣长 $x_3$ (cm)、\newline 花瓣宽 $x_4$ (cm) & \texttt{StandardScaler} \textbf{仅在 105 训练样本拟合}（防泄漏）；在相同划分与坐标范围下公平对比逻辑回归与随机森林 \\
+        \addlinespace[2pt]
+        Task \#2 \& \#3\newline（3D 二分类） & 仅保留非 setosa（50 versicolor + 50 virginica），\textbf{全部 100 朵拟合} & 花萼宽 $x_2$、花瓣长 $x_3$、花瓣宽 $x_4$ (cm) & \textbf{原始厘米单位}（不标准化）；直接展示拟合后模型的三维线性边界平面与空间概率几何 \\
+        \addlinespace[2pt]
+        \myred{Task \#4}\newline\myred{（个人扩展）} & 3D 沿用 100 样本模型；状态回放加载 301 组已保存 $(W,b)$ & 统一配色：\texttt{setosa} 蓝、\texttt{versicolor} 橙、\texttt{virginica} 绿 & 所有概率图统一使用感知均匀 \texttt{viridis} 色图并固定 $[0, 1]$ 色标；状态回放复用 Task \#1 训练集 \texttt{StandardScaler} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{系统架构与核心实现（红色高亮本人工作）}
+
+图~\ref{fig:arch} 展示了整个项目的数据流与模块边界。蓝色模块为课程模板提供的数据与驱动；\myred{全部红色边框模块（\texttt{tasks.py} 的 8 个纯绘图函数、\texttt{extension.py} 扩展调度脚本及 Task \#4 全部产物）均为本人独立编码实现}，且已补充完整 Python 类型注解（type annotations）与详细注释。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\linewidth]{figs/architecture_pipeline.png}
+    \caption{Project 2 系统架构与可视化流水线。\myred{红色边框与红字模块为本人独立实现的全部核心代码与扩展产出}，蓝色为模板提供部分。}
+    \label{fig:arch}
+\end{figure}
+
+{\footnotesize
+\begin{enumerate}
+    \item \myred{Task \#1（\texttt{plot\_regions} \& \texttt{plot\_probabilities}）：}对离散类别 $\{0,1,2\}$ 设门槛 \texttt{levels=[-0.5, 0.5, 1.5, 2.5]} 并绑定 \texttt{BoundaryNorm} 锁死映射，避免缺类串色；花朵加白边置顶（\texttt{zorder=3}）凸显错分点。概率图统一 10 档 $[0,1]$ 色带，叠画 $P=0.5$ 白虚线并配独立色标。
+    \item \myred{Task \#2（\texttt{plot\_boundary\_3d}）：}由 $w_2 x_2 + w_3 x_3 + w_4 x_4 + b = 0$ 构造 $(x_2, x_4)$ 网格反解 $x_3 = -(w_2 x_2 + w_4 x_4 + b)/w_3$，使灰色半透明平面光滑贴合上下盒面而不拉伸纵轴或裁出锯齿；关闭散点景深变暗（\texttt{depthshade=False}）并手工补全 \texttt{Patch} 图例。
+    \item \myred{Task \#3（\texttt{plot\_probability\_3d}）：}动态读取 \texttt{model.classes\_}（\texttt{[1, 2]}）确认 \texttt{virginica} 对应第 1 列；在 $11\times 15\times 11$ 三维网格绘制半透明概率云，叠加黑边花朵，并用独立满饱和度 \texttt{ScalarMappable} 绘制不发灰的 0--1 色标条。
+    \item \myred{Task \#4 扩展（\texttt{draw\_frame}、3D 叠加/切片与 \texttt{extension.py}）：}一是在统一视角融合 3D 平面与概率场，并沿 $x_2 \in \{2.4, 3.0, 3.6\}\,\mathrm{cm}$ 切出 2D 概率截面与解析交线；二是实现无重训前向推理 \texttt{logits = grid @ W + b} 回放 301 个已保存 epoch，导出快照、准确率曲线及 50 帧动图（\texttt{ext\_learning\_replay.gif}）。
+\end{enumerate}
+}
+
+% ============================================================
+% 正文第 2 页：Task #1 2D 分类器对比、概率图与误分类深入剖析
+% ============================================================
+\newpage
+
+\section{Task \#1：2D 分类器对比与误分类剖析}
+
+图~\ref{fig:t1-regions} 与图~\ref{fig:t1-probs} 在同一套坐标范围、特征单位与留出验证划分下对比了逻辑回归与随机森林（100 棵树）的预测区域及三类别概率分布；表~\ref{tab:t1-errors} 汇总了两模型的定量结果与全部 4 朵留出集误分类样本。
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.42\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/logistic_regions.png}
+        \centerline{\footnotesize (a) 逻辑回归（验证集 41/45 = 91.1\%）}
+    \end{minipage}
+    \hspace{0.04\linewidth}
+    \begin{minipage}[t]{0.42\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/forest_regions.png}
+        \centerline{\footnotesize (b) 随机森林（验证集 43/45 = 95.6\%）}
+    \end{minipage}
+    \caption{Task \#1 决策区域与 150 朵观测花朵对比。逻辑回归呈光滑斜直线边界，随机森林呈轴对齐阶梯与矩形块边界。}
+    \label{fig:t1-regions}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\linewidth]{figs/logistic_probabilities.png}\\[2pt]
+    \includegraphics[width=0.76\linewidth]{figs/forest_probabilities.png}
+    \caption{Task \#1 三类别 2D 预测概率分布（上：逻辑回归；下：随机森林）。全部 6 个子图固定 $[0, 1]$ 色阶并标出白色虚线 $P=0.5$。}
+    \label{fig:t1-probs}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Task \#1 验证集定量性能对比与全部 4 朵误分类样本剖析（\texttt{setosa} 两模型均 15/15 全对）}
+    \label{tab:t1-errors}
+    \footnotesize
+    \begin{tabular}{cccp{3.4cm}p{5.1cm}}
+        \toprule
+        \textbf{Iris 行号} & \textbf{$(x_3, x_4)$ (cm)} & \textbf{真实品种} & \textbf{逻辑回归 / 随机森林} & \textbf{重叠与误差成因} \\
+        \midrule
+        \#77 & $(5.0, 1.7)$ & versicolor & 错 (0.547) / 错 (0.560) & 典型硬重叠样本，花瓣宽高已落入 virginica 簇内 \\
+        \#106 & $(4.5, 1.7)$ & virginica & 错 (0.573) / 错 (0.821) & 花瓣偏短的 virginica，深嵌于 versicolor 区域 \\
+        \#133 & $(5.1, 1.5)$ & virginica & 错 (0.620) / \textbf{正确} & “长而窄”样本；线性斜边界被迫误判，树模型沿 $x_3\approx 5.0$ 竖直切分将其救回 \\
+        \#134 & $(5.6, 1.4)$ & virginica & 错 (0.596) / \textbf{正确} & 同上，随机森林捕捉长花瓣局部阈值，验证准确率高出 4.5\% \\
+        \midrule
+        \multicolumn{5}{l}{\textbf{总体汇总：}逻辑回归 训练 98.1\% (103/105)、验证 \textbf{91.1\% (41/45)}，探测点 $A=(5.0,1.2)$ 判 \texttt{versicolor} ($P=0.847$)；} \\
+        \multicolumn{5}{l}{\phantom{\textbf{总体汇总：}}随机森林 训练 99.0\% (104/105)、验证 \textbf{95.6\% (43/45)}，探测点 $A=(5.0,1.2)$ 判 \texttt{virginica} ($P=0.620$)。} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{模式与风险对比：}左下角 \texttt{setosa} 簇（$x_3\le 1.9, x_4\le 0.6\,\mathrm{cm}$）完全线性可分，全部误差均来自 \texttt{versicolor/virginica} 交界带。随机森林凭借非线性轴对齐切分在样本密集区多答对 \#133、\#134 两朵花，但在无样本空白区（如右下角 $x_3>5.0, x_4<0.7$）延续叶节点投票产生不合理的浅蓝 \texttt{setosa} “飞地”；逻辑回归虽然受限于单一线性边界，但在分布外区域呈现更平滑、可解释的全局外推。
+
+% ============================================================
+% 正文第 3 页：Task #2、#3 与 Task #4 扩展一（3D 几何与切片）
+% ============================================================
+\newpage
+
+\section{Task \#2、\#3 与 Task \#4 扩展一：三维几何与概率切片}
+
+在全部 100 朵非 setosa 样本上，原始厘米单位二分类逻辑回归（\texttt{classes\_ = [1, 2]}）的线性评分方程为：
+\begin{equation}
+    s(x_2, x_3, x_4) = -0.6069\,x_2 + 2.7950\,x_3 + 2.4374\,x_4 - 15.9804, \qquad P(\mathrm{virginica}\mid x_2,x_3,x_4) = \frac{1}{1+e^{-s}}.
+    \label{eq:3d}
+\end{equation}
+方程 $s=0$ 定义了 $P(\mathrm{virginica})=0.5$ 的三维平面（图~\ref{fig:t23-3d}(a)），在 100 朵拟合样本上达到 \textbf{97/100（97.0\%）} 拟合精度；图~\ref{fig:t23-3d}(b) 进一步通过 $11\times 15\times 11$ 探测网格展示空间概率从前下方深紫（接近 0）经对角蓝绿过渡层向后上方亮黄（接近 1）的连续梯度。
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.41\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/boundary_3d.png}
+        \centerline{\footnotesize (a) Task \#2：$P(\mathrm{virginica})=0.5$ 决策平面}
+    \end{minipage}
+    \hspace{0.04\linewidth}
+    \begin{minipage}[t]{0.41\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/probability_3d.png}
+        \centerline{\footnotesize (b) Task \#3：$11\times 15\times 11$ 三维概率探测场}
+    \end{minipage}
+    \caption{Task \#2 与 Task \#3 三维视图（原始厘米单位，统一观察视角 \texttt{elev=22, azim=-122}）。}
+    \label{fig:t23-3d}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[c]{0.41\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ext_boundary_probability_3d.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.55\linewidth}
+        \footnotesize
+        \myred{Task \#4 扩展一（A）：3D 平面与概率场融合解读}\\[2pt]
+        左图将灰色 $s=0$ 决策平面与 1,815 个概率探测点叠合在同一三维空间中，直观看清三点几何规律：
+        \begin{enumerate}
+            \item \textbf{置信度随法线距离对称饱和：}蓝绿色中立点（$P\approx 0.5$）严格夹在灰色平面两侧，沿法向量 $\mathbf{w}=(-0.61, 2.80, 2.44)$ 快速饱和至 1（亮黄），反方向饱和至 0（深紫）。
+            \item \textbf{近平面错分样本定位：}100 朵拟合样本仅 3 朵跨过平面——\#77（$P=0.579$）、\#83（$P=0.631$，真实 versicolor）与 \#106（$P=0.315$，真实 virginica），均紧贴平面处于中等不确定带。
+            \item \textbf{花萼宽度 $x_2$ 的负系数效应：}式~(\ref{eq:3d}) 中 $w_3, w_4$ 为大正数（主导分类），$w_2 = -0.6069$ 为较小负数；下方切片进一步量化了 $x_2$ 的平移效应。
+        \end{enumerate}
+    \end{minipage}
+    \caption{\myred{Task \#4 扩展一（A）}：3D 决策平面与概率探测点云叠加视图及其几何分析。}
+    \label{fig:ext-3d}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\linewidth]{figs/ext_probability_slices_3d.png}
+    \caption{\myred{Task \#4 扩展一（B）}：固定花萼宽度 $x_2 \in \{2.4, 3.0, 3.6\}\,\mathrm{cm}$ 的 2D 概率切片、解析 $P=0.5$ 交线（白虚线）及邻近 $\pm 0.25\,\mathrm{cm}$ 花朵。}
+    \label{fig:ext-slices}
+\end{figure}
+
+\textbf{切片定量发现：}在图~\ref{fig:ext-slices} 中，随着花萼宽度 $x_2$ 从 $2.4\,\mathrm{cm}$ 增至 $3.6\,\mathrm{cm}$，白色 $P=0.5$ 决策线保持斜率 $-w_3/w_4 \approx -1.147$ 不变，整体向\textbf{右上方平移}：固定 $x_3=5.0\,\mathrm{cm}$ 时，边界所需花瓣宽度 $x_4$ 依次由 $1.420\,\mathrm{cm}$ 升至 $1.570\,\mathrm{cm}$ 再升至 $1.719\,\mathrm{cm}$，把三维图中不易精读的负系数 $w_2$ 转化为直观的二维位移。
+
+% ============================================================
+% 正文第 4 页：Task #4 扩展二（状态回放）与综合讨论、复现验证
+% ============================================================
+\newpage
+
+\section{Task \#4 扩展二（状态回放）与综合讨论}
+
+为观察线性分类器参数 $\theta=(W, b)$ 在优化过程中的动态轨迹，本人实现 \myred{\texttt{draw\_frame}} 直接加载 \texttt{data/learning\_states.npz} 的 301 组参数并在固定标准化网格上回放，产出静态关键帧（图~\ref{fig:ext-states}）、准确率演化曲线（图~\ref{fig:ext-hist}）及 50 帧动态演示文件 \texttt{outputs/ext\_learning\_replay.gif}。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figs/ext_learning_states.png}
+    \caption{\myred{Task \#4 扩展二（A）}：零重训回放 Epoch 0、Epoch 15 与 Epoch 300 决策区域演变（完整 50 帧动图见 \texttt{outputs/ext\_learning\_replay.gif}）。}
+    \label{fig:ext-states}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[c]{0.54\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ext_learning_history.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.43\linewidth}
+        \footnotesize
+        \myred{四阶段训练动态与早停启示：}\\[3pt]
+        \begin{enumerate}
+            \item \textbf{Epoch 0（26.7\% / 26.7\%）：}随机权重导致三个区域严重错位，左下角 \texttt{setosa} 被划入绿色区域。
+            \item \textbf{Epoch 1--15（70.5\% / 68.9\%）：}第 1 轮即跃升至 60.0\%，至第 15 轮已分离 \texttt{setosa}，但 \texttt{vers/virg} 界线仍明显偏左下。
+            \item \textbf{Epoch 125--162（验证峰值 95.6\%）：}训练达峰 98.1\%，验证在 43/45 维持 38 个 epoch。
+            \item \textbf{Epoch 300（97.1\% / 91.1\%）：}最终边界与 Task \#1 逻辑回归一致，但验证较峰值轻微回落 2 朵，直观体现重叠带过度拟合训练集损失的风险与早停（Early Stopping）价值。
+        \end{enumerate}
+    \end{minipage}
+    \caption{\myred{Task \#4 扩展二（B）}：301 个已保存状态在固定 105 训练样本与 45 验证样本上的准确率演化曲线。}
+    \label{fig:ext-hist}
+\end{figure}
+
+\subsection{综合总结、个人贡献与一键复现验证}
+
+\begin{table}[H]
+    \centering
+    \caption{\myred{本人实现内容、核心结论与可复现产物清单}}
+    \label{tab:summary}
+    \footnotesize
+    \begin{tabular}{p{2.1cm} p{4.2cm} p{7.4cm}}
+        \toprule
+        \textbf{模块} & \textbf{本人实现文件与核心函数} & \textbf{核心验证结果与主要发现} \\
+        \midrule
+        \myred{Task \#1--\#3} & \texttt{tasks.py}：4 个必做函数 + 4 个辅助函数（含完整类型注解与注释） & \texttt{python main.py --completed} 退出码 0（\texttt{Unfinished plotting calls: 0}）；2D 验证集随机森林 95.6\% $>$ 逻辑回归 91.1\%，3D 拟合 97.0\% \\
+        \addlinespace[2pt]
+        \myred{Task \#4 扩展} & \texttt{tasks.py}（4 个扩展函数）+ \texttt{extension.py} 独立驱动脚本 & 产出 3D 叠加图、$x_2$ 切片图（量化负系数 $w_2$ 平移）、Epoch 快照、准确率曲线及 50 帧 GIF（揭示 Epoch 125 后轻微验证回落） \\
+        \addlinespace[2pt]
+        \textbf{可复现规范} & \texttt{README.md} 复现指南 + Overleaf XeLaTeX 报告 & 克隆仓库后仅需 3 条命令即可 100\% 复现全部 10 张 PNG 图与 1 份 GIF 动画 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent\textbf{一键复现命令：}
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python main.py --completed     # Verify Tasks #1-#3 (Unfinished plotting calls: 0)
+python extension.py            # Generate all 5 Task #4 extension outputs
+\end{verbatim}
+
+\clearpage
+\newgeometry{left=1in, right=1in, top=1in, bottom=1in}
+
+% ============================================================
+% 批阅与成绩评定页（保留官方格式，不计入正文页数）
+% ============================================================
+\thispagestyle{empty}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{document}
